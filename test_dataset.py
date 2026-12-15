@@ -1,5 +1,6 @@
 import unittest
 import json
+from pathlib import Path
 from dataset import parse, export, validate, Image, Box
 
 class DatasetTests(unittest.TestCase):
@@ -11,6 +12,17 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(parse(export(self.images,"cvat"),"cvat"),self.images)
     def test_voc_roundtrip(self):
         self.assertEqual(parse(export(self.images,"voc"),"voc"),self.images)
+
+    def test_voc_right_edge_is_inclusive(self):
+        sample = Path(__file__).parent / "examples" / "synthetic-voc.xml"
+        images = parse(sample.read_text(encoding="utf-8"), "voc")
+        self.assertEqual(images[0].boxes[0], Box("box", 90, 70, 10, 10))
+        report = validate(images)
+        self.assertEqual(report["boxes"], 2)
+        self.assertEqual(report["findings"], [
+            {"image": "synthetic.jpg", "box": 1, "issue": "invalid box"}
+        ])
+
     def test_yolo_roundtrip(self):
         b=json.loads(export(self.images,"yolo"))
         result=parse(b["labels"],"yolo",name=b["filename"],width=b["width"],height=b["height"],classes=b["classes"])

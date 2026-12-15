@@ -23,6 +23,21 @@ print(validate(images))
 
 For Pascal VOC use "voc" and one image XML file. CVAT tracks, polygons and segmentation are unsupported. Empty images may be intentional negatives. Conversion does not preserve arbitrary metadata. Never upload confidential data to a public dashboard.
 
+Try the synthetic Pascal VOC sample from the repository root:
+
+```python
+from pathlib import Path
+from annotation_qc import parse, validate
+
+xml = Path("examples/synthetic-voc.xml").read_text(encoding="utf-8")
+print(validate(parse(xml, "voc"))["findings"])
+```
+
+Expect one finding, `[{'image': 'synthetic.jpg', 'box': 1, 'issue': 'invalid box'}]`.
+VOC coordinates start at 1 and include the last pixel. The first box ends
+at column 100 of a 100-pixel-wide image. The second ends at column 101,
+so the report flags it at zero-based index 1.
+
 ## 4. Add a GitHub Actions gate
 
 After checkout and Python setup, add these steps to your own workflow:
