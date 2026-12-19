@@ -46,6 +46,10 @@ def parse(text, fmt, name="image.jpg", width=100, height=100, classes=None):
             images[i["id"]]=Image(i["file_name"],*dimensions(i["width"],i["height"]),[])
         for a in data["annotations"]:
             if a.get("segmentation") or a.get("keypoints") or a.get("iscrowd"): raise ValueError("Only plain bounding boxes supported")
+            if a["image_id"] not in images:
+                raise KeyError(f"unknown image_id {a['image_id']!r}")
+            if a["category_id"] not in cats:
+                raise KeyError(f"unknown category_id {a['category_id']!r}")
             images[a["image_id"]].boxes.append(Box(cats[a["category_id"]],*map(float,a["bbox"])))
         return list(images.values())
     if fmt not in ("cvat","voc"): raise ValueError("Unknown format")
