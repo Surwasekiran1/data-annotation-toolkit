@@ -8,7 +8,23 @@ Run `python examples/quality_gate.py examples/synthetic-coco.json`. Expected: on
 
 ## 2. Convert YOLO to COCO
 
-Run `python examples/convert_yolo.py > converted.json`. Supply actual image dimensions and class names when adapting the script. The output contains one image and one bounding box. On Windows PowerShell 5, use `Out-File -Encoding utf8` instead of redirection if needed.
+Run these commands from the repository root:
+
+```sh
+python examples/convert_yolo.py > converted.json
+python examples/quality_gate.py converted.json
+```
+
+The synthetic 640 × 480 image has two boxes. A YOLO class ID is an index into the supplied list: in this example, `["tree", "bench"]`. The toolkit exports the labels it finds in alphabetical order, so the COCO IDs differ:
+
+| Object | Input YOLO class ID | Exported COCO `category_id` |
+| --- | ---: | ---: |
+| tree | 0 | 1 |
+| bench | 1 | 0 |
+
+Read each COCO annotation's `category_id` against the file's `categories` list. When converting back to YOLO, pass the exported `classes` list (`["bench", "tree"]`), not the original one. The script checks that both labels and boxes survive the round trip before printing the COCO JSON. The quality gate should report one image, two boxes, and no findings.
+
+Use your own image dimensions and input class list when adapting the example. In Windows PowerShell 5, run the first command via `cmd /c "python examples/convert_yolo.py > converted.json"` to keep the redirected JSON readable by the second command.
 
 ## 3. Review CVAT or Pascal VOC exports
 
