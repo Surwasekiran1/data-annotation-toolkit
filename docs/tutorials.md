@@ -12,14 +12,37 @@ Run `python examples/convert_yolo.py > converted.json`. Supply actual image dime
 
 ## 3. Review CVAT or Pascal VOC exports
 
-Export image-level bounding boxes from your annotation tool, then use:
+From the repository root, try the bundled synthetic CVAT image export. The
+image name is invented; no image file is needed to validate the annotations.
 
 ```python
 from pathlib import Path
-from annotation_qc import parse, validate
-images = parse(Path("annotations.xml").read_text(encoding="utf-8"), "cvat")
-print(validate(images))
+from annotation_qc import inspect_cvat, parse, validate
+
+xml = Path("examples/synthetic-cvat.xml").read_text(encoding="utf-8")
+print(inspect_cvat(xml))
+report = validate(parse(xml, "cvat"))
+print(report["images"], report["boxes"])
+for finding in report["findings"]:
+    print(finding)
 ```
+
+Expected output:
+
+```text
+{'classes': {'circle': 2, 'square': 2}, 'invalid': 2}
+1 4
+{'image': 'synthetic.png', 'box': 2, 'issue': 'invalid box'}
+{'image': 'synthetic.png', 'box': 3, 'issue': 'invalid box'}
+```
+
+Both reports count all four boxes, including the two invalid ones. The box
+indices are zero-based: box 2 sticks out past the right edge, and box 3 has
+zero width. The first two boxes are valid, including the one ending exactly
+at the image boundary.
+
+To try this with your own export, replace the example path with your
+image-level CVAT bounding-box XML.
 
 For Pascal VOC use "voc" and one image XML file. CVAT tracks, polygons and segmentation are unsupported. Empty images may be intentional negatives. Conversion does not preserve arbitrary metadata. Never upload confidential data to a public dashboard.
 

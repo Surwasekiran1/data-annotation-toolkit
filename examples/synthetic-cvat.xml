@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<annotations>
+  <version>1.1</version>
+  <image id="0" name="synthetic.png" width="100" height="80">
+    <box label="circle" xtl="10" ytl="10" xbr="30" ybr="30"/>
+    <box label="square" xtl="80" ytl="60" xbr="100" ybr="80"/>
+    <box label="circle" xtl="85" ytl="10" xbr="101" ybr="20"/>
+    <box label="square" xtl="45" ytl="40" xbr="45" ybr="60"/>
+  </image>
+</annotations>
